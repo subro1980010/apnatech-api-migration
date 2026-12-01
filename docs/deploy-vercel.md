@@ -14,3 +14,7 @@ The frontend is a browser-only app (SPA mode). It holds no database keys and has
 5. Custom domain: add it in Vercel, then add it to Railway `CORS_ORIGIN` (or set it as `FRONTEND_URL`).
 
 `VITE_API_URL` is public (it ships to the browser); never put any secret in a `VITE_` variable.
+
+## Product photos
+Photo uploads go from the browser straight to Cloudinary, so Vercel needs nothing extra for them.
+Setup (cloud name + unsigned preset, saved in Admin → Theme) is in `docs/cloudinary.md`.
