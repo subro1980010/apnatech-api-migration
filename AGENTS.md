@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Backend is the Express API in `server/` (Railway Postgres); never add Supabase/Lovable Cloud or server functions holding DB keys — the user deploys elsewhere.
+- Frontend runs in SPA mode and calls the API only through `src/lib/api-client.ts` with `VITE_API_URL` — keeps Vercel build static and keyless.
+- `server/schema.sql` changes must be additive (`IF NOT EXISTS`) — it runs on every server boot against live data.
+- Admin access = env admin login or `users.role = 'admin'` checked server-side per request — no hardcoded admins.
