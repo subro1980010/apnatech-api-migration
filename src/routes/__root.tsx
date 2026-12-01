@@ -12,6 +12,13 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { AppStoreProvider } from "@/lib/app-store";
+import { apiClient } from "@/lib/api-client";
+import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
+import { BottomNav } from "@/components/bottom-nav";
+import { Toaster } from "@/components/ui/sonner";
+import { DailyThemeProvider } from "@/components/daily-theme-provider";
 
 function NotFoundComponent() {
   return (
@@ -81,23 +88,47 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { title: "ApnaTech — Telegram bots & websites, fully managed" },
+      {
+        name: "description",
+        content:
+          "Ready-made Telegram bots and websites on low-price plans. We deploy, host and maintain everything for you.",
+      },
+      { property: "og:title", content: "ApnaTech — Telegram bots & websites, fully managed" },
+      {
+        property: "og:description",
+        content:
+          "Ready-made Telegram bots and websites on low-price plans. We deploy, host and maintain everything for you.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap",
+      },
     ],
   }),
+  // Products and site text for every page; refreshed when the admin saves a change.
+  // Public products and site text come from the Railway API; an unreachable API shows an empty store.
+  loader: async () => {
+    try {
+      return await apiClient.getPublic();
+    } catch (err) {
+      console.error("Could not load store data", err);
+      return { products: [], settings: null };
+    }
+  },
+  staleTime: 5 * 60_000,
+  preloadStaleTime: 5 * 60_000,
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
@@ -123,8 +154,19 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <DailyThemeProvider>
+      <AppStoreProvider>
+        <div className="aurora" aria-hidden="true" />
+        <SiteHeader />
+        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+        <main className="min-h-[70vh] pb-24 md:pb-0">
+          <Outlet />
+        </main>
+        <SiteFooter />
+        <BottomNav />
+        <Toaster position="top-center" theme="dark" />
+      </AppStoreProvider>
+      </DailyThemeProvider>
     </QueryClientProvider>
   );
 }
